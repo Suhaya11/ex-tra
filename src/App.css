@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+.balances {
+  @apply p-4  rounded-3xl;
+}
+.navLink {
+  @apply hover:bg-gray-700 p-3 hover:text-white rounded-2xl  border-violet-400 capitalize font-bold cursor-pointer;
+}
+.textInput {
+  @apply bg-white border-white border-2 rounded-2xl p-2 outline-0 mb-2;
+}
+th {
+  @apply font-black;
+}
+tr {
+  @apply font-serif;
+}
+.tranName {
+  @apply p-2 pt-1  w-30 text-center;
+}
+.tranCateg {
+  @apply w-20 pt-1 text-center capitalize;
+}
+.tranDate {
+  @apply w-20 text-center pb-0 pt-1;
+}
+.tranAmount {
+  @apply w-20 text-center;
+}
+.deleteModalBtns {
+  @apply px-3 w-20 text-white font-bold p-2 rounded-xl;
+}
+.modalWrapper {
+  @apply fixed top-0  w-full border-2 h-full;
+  background-color: rgba(0, 0, 0, 0.363);
+}
+.modal {
+  @apply border-2 w-5/12 my-35 mx-auto h-90   bg-white relative rounded-2xl;
+}
+.editModaWrapper {
+  @apply fixed h-full top-0 w-full z-10;
+  background-color: rgba(0, 0, 0, 0.363);
+}
