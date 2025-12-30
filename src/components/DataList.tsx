@@ -1,5 +1,7 @@
+import Balance, { summarizeMoney } from "./Balance";
 import ComfirmDeleteTransaction from "./ComfirmDeleteTransaction";
 import EditTransaction from "./EditTransaction";
+import NoTransactions from "./NoTransactions";
 import useExpenses from "./useExpenses";
 
 const DataList = () => {
@@ -34,102 +36,163 @@ const DataList = () => {
     setIsEditing(isEditing === id ? null : id);
     setIsOptionOpen(null);
   };
+
   //   document.querySelector("body")?.classList.remove("overflow-none");
-  return (
+  return !expense.initialData.length ? (
     <>
-      <div className=" flex justify-end pr-4 mb-2">
-        <select name="sort" id="sort">
-          <option>by name</option>
-          <option value="name">name</option>
-          <option value="name">date</option>
-          <option value="name">category</option>
-        </select>
-      </div>
-      <table className="w-full">
-        <thead>
-          <tr className="flex bg-amber-300 justify-between p-3 w-full">
-            <th className=" tranName">Name</th>
-            <th className=" tranCateg ">Category</th>
-            <th className="tranDate">Date</th>
-            <th className="tranAmount">Amount</th>
-          </tr>
-        </thead>
-        {expense?.initialData?.map((transaction) => {
-          const isTheOptionOpen: boolean = isOptionOpen === transaction.id;
-          const isTheDeleteModalOpen: boolean =
-            isComfirmDeleteOpen === transaction.id;
-          const editingThis: boolean = isEditing === transaction.id;
-          return (
-            <>
-              <tbody key={transaction?.id} className="relative">
-                <tr
-                  className="flex justify-between m-2  p-2 text-sm"
-                  vocab="individual expense"
-                >
-                  <td
-                    onDoubleClick={() => toggleOption(transaction.id)}
-                    className="bg-violet-700 text-white first-letter:uppercase tranName"
+      <Balance />
+      <NoTransactions />
+    </>
+  ) : (
+    <>
+      <Balance />
+      <div className="flex justify-center flex-row flex-wrap">
+        <div className=" flex justify-end pr-4 mb-2 w-full text-right">
+          <select
+            name="sort"
+            id="sort"
+            onChange={(e) =>
+              dispatch({
+                type: e.target.value as
+                  | "ADD"
+                  | "EDIT"
+                  | "DELETE"
+                  | "RESET"
+                  | "BY_NAME"
+                  | "BY_DATE"
+                  | "BY_CATEGORY"
+                  | "BY_AMOUNT",
+              })
+            }
+          >
+            <option>by name</option>
+            <option value="BY_NAME">name</option>
+            <option value="BY_DATE">date</option>
+            <option value="BY_CATEGORY">category</option>
+            <option value="BY_AMOUNT">Amount</option>
+          </select>
+        </div>
+        <table className="w-full  md:w-9/12 justify-center self-center border-2 ">
+          <thead>
+            <tr
+              className={
+                expense.screenMode === "light"
+                  ? "flex bg-amber-300 justify-between p-3 w-full"
+                  : "flex bg-amber-900 justify-between p-3 w-full  text-gray-200"
+              }
+            >
+              <th className=" tranName">Name</th>
+              <th className=" tranCateg ">Category</th>
+              <th className="tranDate">Date</th>
+              <th className="tranAmount">Amount</th>
+            </tr>
+          </thead>
+          {expense?.initialData?.map((transaction) => {
+            const isTheOptionOpen: boolean = isOptionOpen === transaction.id;
+            const isTheDeleteModalOpen: boolean =
+              isComfirmDeleteOpen === transaction.id;
+            const editingThis: boolean = isEditing === transaction.id;
+            return (
+              <>
+                <tbody key={transaction?.id} className="relative">
+                  <tr
+                    className="flex justify-between m-2  p-2 text-sm"
+                    vocab="individual expense"
                   >
-                    {transaction.name}
-                  </td>
-                  <td className=" tranCateg ">{transaction.category}</td>
-                  <td className="tranDate">
-                    {transaction.date.toLocaleDateString() ===
-                    new Date().toLocaleDateString()
-                      ? "Today"
-                      : transaction.date.toLocaleDateString()}
-                  </td>
-                  <td
-                    className={
-                      transaction.type === "in"
-                        ? "bg-green-600 px-3 rounded-xl p-2 tranAmount text-white font-bold"
-                        : "bg-red-600 px-3 rounded-xl p-2  tranAmount text-white fon"
-                    }
-                  >
-                    {transaction.amount} {expense.currancy}
-                  </td>
-                </tr>
-                {isTheOptionOpen && (
-                  <tr className="absolute right-14 top-2 flex flex-wrap rounded bg-white text-black font-bold p-1 z-10">
                     <td
-                      className="w-full hover:bg-gray-400 p-2"
-                      onClick={() => openDeleteModal(transaction.id)}
+                      onDoubleClick={() => toggleOption(transaction.id)}
+                      className={
+                        expense.screenMode === "light"
+                          ? "bg-violet-700 text-white first-letter:uppercase tranName "
+                          : " bg-violet-950 text-white first-letter:uppercase tranName "
+                      }
                     >
-                      Delete
+                      {transaction.name}
                     </td>
                     <td
-                      className="w-full hover:bg-gray-400 p-2"
-                      onClick={() => ToggleEdititgMode(transaction.id)}
+                      className={
+                        expense.screenMode === "light"
+                          ? " tranCateg "
+                          : "tranCateg text-white"
+                      }
                     >
-                      Edit
+                      {transaction.category}
+                    </td>
+                    <td
+                      className={
+                        expense.screenMode === "light"
+                          ? " tranDate "
+                          : "tranDate text-white"
+                      }
+                    >
+                      {transaction.date.toLocaleDateString() ===
+                      new Date().toLocaleDateString()
+                        ? "Today"
+                        : transaction.date.toLocaleDateString()}
+                    </td>
+                    <td
+                      className={
+                        expense.screenMode === "light"
+                          ? transaction.type === "in"
+                            ? "bg-green-600 px-3 rounded-xl p-2 tranAmount text-white font-bold"
+                            : "bg-red-600 px-3 rounded-xl p-2  tranAmount text-white font-bold"
+                          : transaction.type === "in"
+                          ? "bg-green-900 px-3 rounded-xl p-2 tranAmount  text-gray-200 font-bold"
+                          : "bg-red-900 px-3 rounded-xl p-2  tranAmount  text-gray-200 font-bold"
+                      }
+                    >
+                      {summarizeMoney(transaction.amount)} {expense.currancy}
                     </td>
                   </tr>
-                )}
-                <tr>
-                  {editingThis && (
-                    <td>
-                      <EditTransaction
-                        toggleEditing={ToggleEdititgMode}
-                        transaction={transaction}
-                      />
-                    </td>
+                  {isTheOptionOpen && (
+                    <tr className="absolute right-14 top-2 flex flex-wrap rounded bg-white text-black font-bold p-1 z-10">
+                      <td
+                        className="w-full hover:bg-gray-400 p-2"
+                        onClick={() => openDeleteModal(transaction.id)}
+                      >
+                        Delete
+                      </td>
+                      <td
+                        className="w-full hover:bg-gray-400 p-2"
+                        onClick={() => ToggleEdititgMode(transaction.id)}
+                      >
+                        Edit
+                      </td>
+                    </tr>
                   )}
-                  <td>
-                    {isTheDeleteModalOpen && (
-                      <ComfirmDeleteTransaction
-                        theCurrency={expense.currancy}
-                        dispatch={dispatch}
-                        closeDeleteModal={closeDeleteModal}
-                        theTran={transaction}
-                      />
+                  <tr>
+                    {editingThis && (
+                      <td>
+                        <EditTransaction
+                          toggleEditing={ToggleEdititgMode}
+                          transaction={transaction}
+                        />
+                      </td>
                     )}
-                  </td>
-                </tr>
-              </tbody>
-            </>
-          );
-        })}
-      </table>
+                    <td>
+                      {isTheDeleteModalOpen && (
+                        <ComfirmDeleteTransaction
+                          message={
+                            <p className="text-center p-3 font-bold mt-20">
+                              Do you really intended to delete history for{" "}
+                              {transaction.name} transaction of{" "}
+                              {summarizeMoney(transaction.amount)}{" "}
+                              {expense.currancy} ?
+                            </p>
+                          }
+                          dispatch={dispatch}
+                          disAgreeModal={closeDeleteModal}
+                          theTran={transaction}
+                        />
+                      )}
+                    </td>
+                  </tr>
+                </tbody>
+              </>
+            );
+          })}
+        </table>
+      </div>
     </>
   );
 };

@@ -17,7 +17,7 @@ const EditTransaction = ({ transaction, toggleEditing }: myProps) => {
   const [name, setName] = useState<string>(transaction.name);
   const [amount, setAmount] = useState<number>(transaction.amount);
   const expense = useExpenses();
-
+  const { isLight } = useExpenses();
   return (
     <div className="editModaWrapper ">
       <form
@@ -41,10 +41,14 @@ const EditTransaction = ({ transaction, toggleEditing }: myProps) => {
         }}
         className="my-20 mx-auto  bg-gray-500 max-sm:w-11/12 w-8/12 p-4 max-sm:p-3 max-[300px]:p-2 rounded-xl"
       >
-        <Name name={name} setName={setName} />
+        <Name isLight={isLight} name={name} setName={setName} />
         <TransactionType setType={setType} />
-        <Categories category={category} setCategory={setCategory} />
-        <Amount setAmount={setAmount} />
+        <Categories
+          isLight={isLight}
+          category={transaction.category}
+          setCategory={setCategory}
+        />
+        <Amount isLight={isLight} setAmount={setAmount} />
         <div className="flex justify-around p-3">
           <input
             type="submit"

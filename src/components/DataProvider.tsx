@@ -28,6 +28,7 @@ export interface expenseState {
   >;
   isEditing: string | null | number;
   setIsEditing: React.Dispatch<React.SetStateAction<null | string | number>>;
+  isLight: boolean | undefined;
 }
 
 const initialData: expense[] = [
@@ -44,7 +45,23 @@ const initialData: expense[] = [
     type: "in",
     category: "education",
     amount: 33,
-    date: new Date("12/21/2025"),
+    date: new Date("12/21/2021"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "out",
+    category: "education",
+    amount: 330,
+    date: new Date("12/21/2021"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "in",
+    category: "education",
+    amount: 330,
+    date: new Date("12/21/2021"),
     id: crypto.randomUUID(),
   },
   {
@@ -52,7 +69,39 @@ const initialData: expense[] = [
     type: "in",
     category: "education",
     amount: 33,
-    date: new Date(),
+    date: new Date("12/21/2022"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "in",
+    category: "education",
+    amount: 33,
+    date: new Date("12/21/2023"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "in",
+    category: "education",
+    amount: 33,
+    date: new Date("12/21/2023"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "in",
+    category: "education",
+    amount: 33,
+    date: new Date("12/21/2024"),
+    id: crypto.randomUUID(),
+  },
+  {
+    name: "school fee",
+    type: "in",
+    category: "education",
+    amount: 33,
+    date: new Date("12/21/2025"),
     id: crypto.randomUUID(),
   },
 ];
@@ -62,10 +111,30 @@ const REDUCER_ACTION_TYPE = {
   EDIT: "EDIT",
   DELETE: "DELETE",
   RESET: "RESET",
+  SORT_BY_NAME: "BY_NAME",
+  SORT_BY_DATE: "BY_DATE",
+  SORT_BY_CATEGORY: "BY_CATEGORY",
+  SORT_BY_AMOUNT: "BY_AMOUNT",
+  DARK: "DARK",
+  LIGHT: "LIGHT",
+  CHANGE_CURRENCY: "CHANGE_CURRENCY",
 };
 export type ActionType = {
-  type: "ADD" | "EDIT" | "DELETE" | "RESET";
+  type:
+    | "ADD"
+    | "EDIT"
+    | "DELETE"
+    | "CHANGE_CURRENCY"
+    | "RESET"
+    | "BY_NAME"
+    | "BY_DATE"
+    | "BY_CATEGORY"
+    | "BY_AMOUNT"
+    | "LIGHT"
+    | "DARK";
   payload?: expense;
+  // payload for CHANGE_CURRENCY
+  currency?: string;
 };
 type stateType = {
   initialData: expense[];
@@ -119,7 +188,38 @@ const reducer = (state: stateType, acion: ActionType): stateType => {
       }
 
     case REDUCER_ACTION_TYPE.RESET:
-      return { ...state, initialData: state.initialData };
+      return { ...state, initialData: [] };
+    case REDUCER_ACTION_TYPE.SORT_BY_NAME: {
+      const sortedArray = state.initialData
+        .slice()
+        .sort((a, b) => a.name.charCodeAt(0) - b.name.charCodeAt(0));
+      return { ...state, initialData: [...sortedArray] };
+    }
+    case REDUCER_ACTION_TYPE.SORT_BY_DATE: {
+      const sortedArray = state.initialData
+        .slice()
+        .sort((a, b) => b.date.getTime() - a.date.getTime());
+      return { ...state, initialData: [...sortedArray] };
+    }
+    case REDUCER_ACTION_TYPE.SORT_BY_CATEGORY: {
+      const sortedArray = state.initialData
+        .slice()
+        .sort((a, b) => a.category.charCodeAt(0) - b.category.charCodeAt(0));
+      return { ...state, initialData: [...sortedArray] };
+    }
+    case REDUCER_ACTION_TYPE.SORT_BY_AMOUNT: {
+      const sortedArray = state.initialData
+        .slice()
+        .sort((a, b) => b.amount - a.amount);
+      return { ...state, initialData: [...sortedArray] };
+    }
+    case REDUCER_ACTION_TYPE.DARK:
+      return { ...state, screenMode: "dark" };
+    case REDUCER_ACTION_TYPE.LIGHT:
+      return { ...state, screenMode: "light" };
+    case REDUCER_ACTION_TYPE.CHANGE_CURRENCY:
+      if (!acion.currency) return { ...state };
+      return { ...state, currancy: acion.currency };
     default:
       return state;
   }
@@ -142,9 +242,9 @@ const DataProvider = ({ children }: child): ReactElement => {
     .reduce((prev, curr) => prev + curr.amount, 0);
 
   const totalBalance = totalIncome - totalSpent;
-  console.log(
-    ` total income${totalIncome} total spent  ${totalSpent} total balance ${totalBalance}`
-  );
+  // console.log(
+  //   ` total income${totalIncome} total spent  ${totalSpent} total balance ${totalBalance}`
+  // );
   const [isOptionOpen, setIsOptionOpen] = useState<
     string | number | boolean | null
   >(null);
@@ -152,7 +252,7 @@ const DataProvider = ({ children }: child): ReactElement => {
     string | number | boolean | null
   >(null);
   const [isEditing, setIsEditing] = useState<string | number | null>(null);
-
+  const isLight = expense.screenMode === "light";
   return (
     <glogalContext.Provider
       value={{
@@ -167,6 +267,7 @@ const DataProvider = ({ children }: child): ReactElement => {
         setIsComfirmDeleteOpen,
         isEditing,
         setIsEditing,
+        isLight,
       }}
     >
       {children}

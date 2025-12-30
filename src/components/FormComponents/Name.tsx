@@ -2,8 +2,9 @@ import React from "react";
 interface myPro {
   setName: React.Dispatch<React.SetStateAction<string>>;
   name: string;
+  isLight: boolean | undefined;
 }
-const Name = ({ setName, name }: myPro) => {
+const Name = ({ isLight, setName, name }: myPro) => {
   return (
     <div className="flex justify-center gap-2">
       <label className="font-bold p-2" htmlFor="name">
@@ -11,7 +12,7 @@ const Name = ({ setName, name }: myPro) => {
       </label>
       <input
         id="name"
-        className="textInput"
+        className={isLight ? "textInput" : "textInputDark"}
         type="text"
         placeholder="name your transaction"
         required

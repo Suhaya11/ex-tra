@@ -5,20 +5,23 @@ import Name from "./FormComponents/Name";
 import TransactionType from "./FormComponents/TransactionType";
 import Amount from "./FormComponents/Amount";
 import SubmitBtn from "./FormComponents/SubmitBtn";
+import FormDate from "./FormComponents/FormDate";
+import Time from "./FormComponents/Time";
 
 const Form = () => {
   const [name, setName] = useState<string>("");
   const [type, setType] = useState<string>("in");
   const [category, setCategory] = useState<string>("General");
   const [amount, setAmount] = useState<number>(0.0);
-
+  const [date, setDate] = useState<Date>(new Date());
   const expense = React.useContext(glogalContext);
+  console.log(new Date());
 
   return (
-    <div className="border-2 border-blue-500">
+    <div className="border-2 border-blue-500 min-h-130">
       <form
         onSubmit={(e) => {
-          const date = new Date();
+          // const date: Date = new Date();
           const id: string | number = crypto.randomUUID();
 
           e.preventDefault();
@@ -40,11 +43,23 @@ const Form = () => {
           Add new Transaction
         </h3>
 
-        <Name name={name} setName={setName} />
-        <TransactionType setType={setType} />
-        <Cateqories category={category} setCategory={setCategory} />
-        <Amount setAmount={setAmount} />
-        <SubmitBtn value="Add transaction" />
+        <Name isLight={expense?.isLight} name={name} setName={setName} />
+        <div className="flex flex-row flex-wrap justify-around">
+          <TransactionType setType={setType} />
+          <Cateqories
+            isLight={expense?.isLight}
+            category={category}
+            setCategory={setCategory}
+          />
+        </div>
+        <div className="flex flex-row flex-wrap justify-around">
+          <FormDate isLight={expense?.isLight} date={date} setDate={setDate} />
+
+          <Time isLight={expense?.isLight} />
+        </div>
+
+        <Amount isLight={expense?.isLight} setAmount={setAmount} />
+        <SubmitBtn isLight={expense?.isLight} value="Add transaction" />
       </form>
     </div>
   );

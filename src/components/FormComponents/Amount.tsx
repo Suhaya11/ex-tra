@@ -1,8 +1,9 @@
 import React from "react";
 interface myPro {
   setAmount: React.Dispatch<React.SetStateAction<number>>;
+  isLight: boolean | undefined;
 }
-const Amount = ({ setAmount }: myPro) => {
+const Amount = ({ setAmount, isLight }: myPro) => {
   return (
     <div>
       {" "}
@@ -10,7 +11,7 @@ const Amount = ({ setAmount }: myPro) => {
         Amount:{" "}
       </label>
       <input
-        className="textInput"
+        className={isLight ? "textInput" : "textInputDark"}
         placeholder="0.00"
         type="number"
         min={0}

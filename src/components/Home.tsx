@@ -4,18 +4,35 @@ import DataList from "./DataList";
 
 import Form from "./Form";
 import { Route, Routes } from "react-router-dom";
-import Balance from "./Balance";
+
+import useExpenses from "./useExpenses";
+// import Charts from "./charts/BalancesCharts";
+import CartsContainer from "./CartsContainer";
+import Footer from "./Footer";
+import AboutMe from "./AboutMe";
+import ContactMe from "./ContactMe";
 const Home = () => {
+  const { expense } = useExpenses();
   return (
     <>
-      <div className="mx-2 bg-gray-200">
+      <div
+        className={
+          expense.screenMode === "light"
+            ? "mx-2 bg-gray-200 min-h-150"
+            : "mx-2 bg-gray-400 min-h-160"
+        }
+      >
         <Header></Header>
-        <Balance />
+
         <Routes>
           {" "}
           <Route path="/" element={<DataList />} />
+          <Route path="/stats" element={<CartsContainer />} />
           <Route path="/new" element={<Form />} />
+          <Route path="/about" element={<AboutMe />} />
+          <Route path="/contact" element={<ContactMe />} />
         </Routes>
+        <Footer />
       </div>
     </>
   );

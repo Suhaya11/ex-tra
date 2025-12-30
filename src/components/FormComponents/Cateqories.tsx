@@ -1,15 +1,16 @@
 interface myProps {
   setCategory: React.Dispatch<React.SetStateAction<string>>;
   category: string;
+  isLight: boolean | undefined;
 }
 
-const Cateqories = ({ setCategory, category }: myProps) => {
+const Cateqories = ({ setCategory, category, isLight }: myProps) => {
   return (
     <div className="my-3">
       <select
         name="category"
         id="category"
-        className="border-2  textInput"
+        className={isLight ? "textInput border" : " border textInputDark"}
         onChange={(e) => {
           setCategory(e.target.value);
         }}

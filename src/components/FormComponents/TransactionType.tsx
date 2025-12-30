@@ -4,7 +4,7 @@ interface myprop {
 }
 const TransactionType = ({ setType }: myprop) => {
   return (
-    <div className=" my-2 mx-auto">
+    <div className=" ">
       {" "}
       <h3 className="font-bold ">Transaction type</h3>
       <label htmlFor="income">In</label>{" "}
