@@ -30,81 +30,87 @@ export interface expenseState {
   setIsEditing: React.Dispatch<React.SetStateAction<null | string | number>>;
   isLight: boolean | undefined;
 }
+const localData: stateType = JSON.parse(
+  localStorage.getItem("transactions") as string
+);
 
-const initialData: expense[] = [
-  {
-    name: "school fee",
-    type: "out",
-    category: "education",
-    amount: 33,
-    date: new Date(),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2021"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "out",
-    category: "education",
-    amount: 330,
-    date: new Date("12/21/2021"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 330,
-    date: new Date("12/21/2021"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2022"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2023"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2023"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2024"),
-    id: crypto.randomUUID(),
-  },
-  {
-    name: "school fee",
-    type: "in",
-    category: "education",
-    amount: 33,
-    date: new Date("12/21/2025"),
-    id: crypto.randomUUID(),
-  },
-];
+const initialData: expense[] = localData.initialData?.length
+  ? localData.initialData
+  : [];
+// const initialData: expense[] = [
+//   {
+//     name: "school fee",
+//     type: "out",
+//     category: "education",
+//     amount: 33,
+//     date: new Date(),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2021"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "out",
+//     category: "education",
+//     amount: 330,
+//     date: new Date("12/21/2021"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 330,
+//     date: new Date("12/21/2021"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2022"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2023"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2023"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2024"),
+//     id: crypto.randomUUID(),
+//   },
+//   {
+//     name: "school fee",
+//     type: "in",
+//     category: "education",
+//     amount: 33,
+//     date: new Date("12/21/2025"),
+//     id: crypto.randomUUID(),
+//   },
+// ];
 
 const REDUCER_ACTION_TYPE = {
   ADD: "ADD",
@@ -144,14 +150,21 @@ type stateType = {
 };
 const initialState: stateType = {
   initialData,
-  currancy: "$",
-  screenMode: "light",
-  sort: "date",
+  currancy: localData.currancy || "$",
+  screenMode: localData.screenMode || "light",
+  sort: localData.sort || "date",
 };
 const reducer = (state: stateType, acion: ActionType): stateType => {
   switch (acion.type) {
     case REDUCER_ACTION_TYPE.ADD:
       if (!acion.payload) return { ...state };
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({
+          ...state,
+          initialData: [acion.payload, ...state.initialData],
+        })
+      );
       return { ...state, initialData: [acion.payload, ...state.initialData] };
     case REDUCER_ACTION_TYPE.DELETE:
       if (!acion.payload)
@@ -162,6 +175,10 @@ const reducer = (state: stateType, acion: ActionType): stateType => {
         const filteredTransacs = state.initialData.filter(
           (transaction) => transaction.id !== id
         );
+        localStorage.setItem(
+          "transactions",
+          JSON.stringify({ ...state, initialData: [...filteredTransacs] })
+        );
         return { ...state, initialData: [...filteredTransacs] };
       }
     case REDUCER_ACTION_TYPE.EDIT:
@@ -169,6 +186,25 @@ const reducer = (state: stateType, acion: ActionType): stateType => {
         throw new Error("invalid reference to transaciton that doe not exist");
       else {
         const { id, date, name, type, amount, category } = acion.payload;
+        localStorage.setItem(
+          "transactions",
+          JSON.stringify({
+            ...state,
+            initialData: state.initialData.map((transaction) => {
+              if (transaction.id === id) {
+                return {
+                  ...transaction,
+                  name: name,
+                  type: type,
+                  category: category,
+                  amount: amount,
+                  date: date,
+                };
+              }
+              return transaction;
+            }),
+          })
+        );
         return {
           ...state,
           initialData: state.initialData.map((transaction) => {
@@ -188,37 +224,69 @@ const reducer = (state: stateType, acion: ActionType): stateType => {
       }
 
     case REDUCER_ACTION_TYPE.RESET:
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, initialData: [] })
+      );
       return { ...state, initialData: [] };
     case REDUCER_ACTION_TYPE.SORT_BY_NAME: {
       const sortedArray = state.initialData
         .slice()
         .sort((a, b) => a.name.charCodeAt(0) - b.name.charCodeAt(0));
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, initialData: [...sortedArray] })
+      );
       return { ...state, initialData: [...sortedArray] };
     }
     case REDUCER_ACTION_TYPE.SORT_BY_DATE: {
       const sortedArray = state.initialData
         .slice()
         .sort((a, b) => b.date.getTime() - a.date.getTime());
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, initialData: [...sortedArray] })
+      );
       return { ...state, initialData: [...sortedArray] };
     }
     case REDUCER_ACTION_TYPE.SORT_BY_CATEGORY: {
       const sortedArray = state.initialData
         .slice()
         .sort((a, b) => a.category.charCodeAt(0) - b.category.charCodeAt(0));
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, initialData: [...sortedArray] })
+      );
       return { ...state, initialData: [...sortedArray] };
     }
     case REDUCER_ACTION_TYPE.SORT_BY_AMOUNT: {
       const sortedArray = state.initialData
         .slice()
         .sort((a, b) => b.amount - a.amount);
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, initialData: [...sortedArray] })
+      );
       return { ...state, initialData: [...sortedArray] };
     }
     case REDUCER_ACTION_TYPE.DARK:
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, screenMode: "dark" })
+      );
       return { ...state, screenMode: "dark" };
     case REDUCER_ACTION_TYPE.LIGHT:
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, screenMode: "light" })
+      );
       return { ...state, screenMode: "light" };
     case REDUCER_ACTION_TYPE.CHANGE_CURRENCY:
       if (!acion.currency) return { ...state };
+      localStorage.setItem(
+        "transactions",
+        JSON.stringify({ ...state, currancy: acion.currency })
+      );
       return { ...state, currancy: acion.currency };
     default:
       return state;

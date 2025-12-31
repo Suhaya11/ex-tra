@@ -1,22 +1,29 @@
-import { useEffect } from "react";
-
 interface myProps {
-  date: Date | null;
-  setDate: React.Dispatch<React.SetStateAction<Date>>;
+  setTheDate: React.Dispatch<React.SetStateAction<Date>>;
   isLight: boolean | undefined;
+  dateTooMuch: boolean;
 }
-const FormDate = ({ date, setDate, isLight }: myProps) => {
-  useEffect(() => console.log(date), [date]);
+const FormDate = ({ setTheDate, isLight, dateTooMuch }: myProps) => {
   return (
-    <div>
+    <div className="relative">
       <label htmlFor="date"> Date</label>{" "}
       <input
         className={isLight ? "textInput" : "textInputDark"}
         type="date"
         name="date"
         id="date"
-        onChange={(e) => setDate(new Date(e.target.value))}
-      />
+        max={new Date().toISOString().split("T")[0]}
+        onChange={(e) => {
+          console.log("added date", new Date(e.target.value));
+
+          setTheDate(new Date(e.target.value));
+        }}
+      />{" "}
+      {dateTooMuch && (
+        <span className="absolute bg-red-600 font-bold p-3 w-50 animate-pulse">
+          Make the transaction first !{" "}
+        </span>
+      )}
     </div>
   );
 };

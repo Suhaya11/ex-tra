@@ -15,7 +15,29 @@ const DataList = () => {
     isEditing,
     setIsEditing,
   } = useExpenses();
+  console.log(expense);
 
+  const determineDateToShow = (date: Date | null | undefined): string => {
+    if (!date) return "";
+    const now = new Date();
+    const isToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const isYesterday = new Date(isToday);
+    isYesterday.setDate(isYesterday.getDate() - 1);
+
+    const dateMidnight = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
+    if (dateMidnight.getTime() === isYesterday.getTime()) return "Yesterday";
+    else if (dateMidnight.getTime() === isToday.getTime()) {
+      const hours = date.getHours();
+      const minutes = date.getMinutes();
+      const ampm = hours <= 12 ? "AM" : "PM";
+      const displayHour = hours % 12 || 12;
+      return `${displayHour}:${minutes} ${ampm}`;
+    } else return date?.toLocaleDateString();
+  };
   //   console.log(expense, dispatch, totalIncome, totalSpent);
   const toggleOption = (id: string | number) => {
     setIsOptionOpen(isOptionOpen === id ? null : id);
@@ -92,6 +114,7 @@ const DataList = () => {
             const isTheDeleteModalOpen: boolean =
               isComfirmDeleteOpen === transaction.id;
             const editingThis: boolean = isEditing === transaction.id;
+
             return (
               <>
                 <tbody key={transaction?.id} className="relative">
@@ -125,10 +148,14 @@ const DataList = () => {
                           : "tranDate text-white"
                       }
                     >
-                      {transaction.date.toLocaleDateString() ===
+                      {
+                        /* {new Date(transaction.date).toLocaleDateString() ===
                       new Date().toLocaleDateString()
                         ? "Today"
-                        : transaction.date.toLocaleDateString()}
+                        : new Date(transaction.date).toLocaleDateString()} */
+
+                        determineDateToShow(new Date(transaction.date))
+                      }
                     </td>
                     <td
                       className={

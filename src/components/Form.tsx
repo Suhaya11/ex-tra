@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { glogalContext } from "./DataProvider";
 import Cateqories from "./FormComponents/Cateqories";
 import Name from "./FormComponents/Name";
@@ -13,9 +13,25 @@ const Form = () => {
   const [type, setType] = useState<string>("in");
   const [category, setCategory] = useState<string>("General");
   const [amount, setAmount] = useState<number>(0.0);
-  const [date, setDate] = useState<Date>(new Date());
+  const [theDate, setTheDate] = useState<Date>(new Date());
+
   const expense = React.useContext(glogalContext);
-  console.log(new Date());
+  const [time, setTime] = React.useState(
+    new Date().toString().split(" ").slice(4, 5).join("")
+  );
+  const [dateTooMuch, setDateTooMuch] = React.useState(false);
+  const [date, setDate] = useState<Date>(new Date());
+ 
+  // console.log(time);
+  // console.log(new Date());
+
+  // console.log(new Date("2024-12-20T23:00:00"));
+  // console.log(theDate);
+
+  useEffect(() => {
+    const refactureDate = theDate.toISOString().split("T").slice(0, 1).join("");
+    setDate(new Date(`${refactureDate}T${time}Z`));
+  }, [time, theDate]);
 
   return (
     <div className="border-2 border-blue-500 min-h-130">
@@ -23,19 +39,29 @@ const Form = () => {
         onSubmit={(e) => {
           // const date: Date = new Date();
           const id: string | number = crypto.randomUUID();
-
           e.preventDefault();
-          expense?.dispatch({
-            type: "ADD",
-            payload: {
-              name,
-              type,
-              category,
-              amount,
-              date,
-              id,
-            },
-          });
+          if (date.getTime() - 3.6e6 > new Date().getTime()) {
+            setDateTooMuch(true);
+            setTimeout(() => setDateTooMuch(false), 3000);
+            console.log("date:", date.getTime());
+            console.log("now :", new Date().getTime());
+
+            console.log("now:", new Date().toUTCString());
+            console.log("ful date", date.toUTCString());
+            console.log("ful now ", new Date());
+          } else {
+            expense?.dispatch({
+              type: "ADD",
+              payload: {
+                name,
+                type,
+                category,
+                amount,
+                date,
+                id,
+              },
+            });
+          }
         }}
         className="min-sm:w-9/12 my-3 mx-auto border-2 p-2"
       >
@@ -53,9 +79,13 @@ const Form = () => {
           />
         </div>
         <div className="flex flex-row flex-wrap justify-around">
-          <FormDate isLight={expense?.isLight} date={date} setDate={setDate} />
+          <FormDate
+            dateTooMuch={dateTooMuch}
+            isLight={expense?.isLight}
+            setTheDate={setTheDate}
+          />
 
-          <Time isLight={expense?.isLight} />
+          <Time setTime={setTime} isLight={expense?.isLight} />
         </div>
 
         <Amount isLight={expense?.isLight} setAmount={setAmount} />
