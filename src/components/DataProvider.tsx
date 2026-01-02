@@ -9,6 +9,9 @@ export interface expense {
   id: string | number;
 }
 export interface expenseState {
+  signDispatch: React.ActionDispatch<[action: signActionType]>;
+  signState: User[];
+  myUsers: User[];
   expense: stateType;
   dispatch: React.Dispatch<ActionType>;
   totalIncome: number;
@@ -142,7 +145,7 @@ export type ActionType = {
   // payload for CHANGE_CURRENCY
   currency?: string;
 };
-type stateType = {
+export type stateType = {
   initialData: expense[];
   currancy: string;
   screenMode: "light" | "dark";
@@ -292,6 +295,144 @@ const reducer = (state: stateType, acion: ActionType): stateType => {
       return state;
   }
 };
+
+type User = {
+  fname?: string;
+  lname: string;
+  sname: string;
+  email: string;
+  password: string;
+  userState?: stateType;
+  isLoggedIn: boolean;
+};
+
+const firstUser: User = {
+  lname: "haladu",
+  sname: "yau",
+  fname: "sulaiman",
+  email: "suhaya@email.com",
+  password: "suhaya",
+  userState: {
+    initialData: [
+      {
+        name: "go",
+        amount: 222,
+        type: "in",
+        category: "general",
+        date: new Date(),
+        id: crypto.randomUUID(),
+      },
+    ],
+    currancy: "$",
+    screenMode: "light",
+    sort: "name",
+  },
+  isLoggedIn: false,
+};
+const myUsers: User[] = [firstUser];
+const SIGN_REDUCER_ACTION_TYPE = {
+  SIGNIN: "SIGNIN",
+  SIGNUP: "SIGNUP",
+  LOGOUT: "LOGOUT",
+  DELETE_ACCOUNT: "DELETE_ACOUNT",
+};
+export type signActionType = {
+  action: "SIGNIN" | "SIGNUP" | "LOGOUT" | "DELETE_ACOUNT";
+  payload?: User;
+};
+
+const signReducer = (state: User[], action: signActionType): User[] => {
+  switch (action.action) {
+    case SIGN_REDUCER_ACTION_TYPE.SIGNUP: {
+      if (!action.payload) return [...state];
+      const { fname, lname, sname, email, password, userState } =
+        action.payload;
+      const existingUsers = JSON.parse(
+        localStorage.getItem("ex-tra-Users") as string
+      );
+      if (!existingUsers) {
+        localStorage.setItem(
+          "ex-tra-Users",
+          JSON.stringify([
+            ...state,
+            {
+              sname,
+              lname,
+              fname,
+              email,
+              password,
+              userState,
+              isLoggedIn: true,
+            },
+          ])
+        );
+        localStorage.setItem(
+          "current-ex-tra-user",
+          JSON.stringify({
+            fname,
+            sname,
+            lname,
+            email,
+            password,
+            userState,
+            isLoggedIn: true,
+          })
+        );
+        return [
+          ...state,
+          { fname, sname, lname, email, password, userState, isLoggedIn: true },
+        ];
+      } else {
+        // continue here and make sure existing user whare not added to the list
+        return [...state];
+      }
+    }
+    case SIGN_REDUCER_ACTION_TYPE.SIGNIN: {
+      if (!action.payload) return [...state];
+      const { email, password } = action.payload;
+      return [
+        ...state,
+        ...state.map((user) => {
+          if (user.email === email && user.password === password) {
+            localStorage.setItem(
+              "current-ex-tra-user",
+              JSON.stringify({ ...user, isLoggedIn: true })
+            );
+            return { ...user, isLoggedIn: true };
+          } else return user;
+        }),
+      ];
+    }
+    case SIGN_REDUCER_ACTION_TYPE.LOGOUT: {
+      if (!action.payload) throw new Error("sign in before trying to sign out");
+      const { email, password } = action.payload;
+      return [
+        ...state,
+        ...state.map((user) => {
+          if (user.email === email && user.password === password) {
+            localStorage.setItem("current-ex-tra-user", "");
+            return { ...user, isLoggedIn: false };
+          } else return user;
+        }),
+      ];
+    }
+    case SIGN_REDUCER_ACTION_TYPE.DELETE_ACCOUNT: {
+      if (!action.payload)
+        throw new Error("How you can delete account that does not exist ?");
+      const { email, password, fname } = action.payload;
+      const filteredUSers = state.filter(
+        (account) =>
+          account.email !== email &&
+          password !== account.password &&
+          account.fname !== fname
+      );
+      return [...filteredUSers];
+    }
+
+    default:
+      return [...state];
+  }
+};
 export const glogalContext = createContext<expenseState | undefined>(undefined);
 
 type child = {
@@ -299,7 +440,7 @@ type child = {
 };
 const DataProvider = ({ children }: child): ReactElement => {
   const [expense, dispatch] = useReducer(reducer, initialState);
-
+  const [signState, signDispatch] = useReducer(signReducer, myUsers);
   const totalIncome = expense.initialData
     .slice()
     .filter((transaction) => transaction.type === "in")
@@ -321,11 +462,15 @@ const DataProvider = ({ children }: child): ReactElement => {
   >(null);
   const [isEditing, setIsEditing] = useState<string | number | null>(null);
   const isLight = expense.screenMode === "light";
+
   return (
     <glogalContext.Provider
       value={{
         expense,
         dispatch,
+        signState,
+        signDispatch,
+        myUsers,
         totalIncome,
         totalSpent,
         totalBalance,

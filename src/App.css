@@ -138,3 +138,6 @@ input:checked + .slider:before {
   @apply my-30 mx-auto text-center text-gray-100 font-bold;
   letter-spacing: 0.2rem;
 }
+.passwordStrenth {
+  @apply w-full text-right pr-8 mb-2 absolute left-0 bottom-0 top-10 font-bold;
+}
