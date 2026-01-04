@@ -1,10 +1,10 @@
 import React from "react";
-import { Link } from "react-router";
+import { Link ,useNavigate} from "react-router";
 import useExpenses from "./useExpenses";
 
 const SignUp = () => {
   const [showPassword, setShowPassword] = React.useState(false);
-  const { isLight, signDispatch } = useExpenses();
+  const { isLight, signDispatch, setIsLoggedIn } = useExpenses();
   const [password, setPassword] = React.useState("");
   const [comfirmPassword, setComfirmPassword] = React.useState("");
   const [fname, setFname] = React.useState("");
@@ -16,15 +16,16 @@ const SignUp = () => {
   const [passwordStrenthClass, setPasswordStrenthClass] = React.useState(
     "passwordStrenth text-red-600"
   );
+  const navigate = useNavigate()
 
   return (
-    <div className="border min-h-130">
-      <div className="formWrapper my-20 mx-auto border">
+    <div className=" min-h-130">
+      <div className="formWrapper my-20 mx-auto ">
         {" "}
         <h2 className="text-center font-bold ">SIGN UP</h2>
         <form
           onSubmit={(event) => {
-            event.preventDefault();
+           
             if (
               password &&
               comfirmPassword &&
@@ -50,12 +51,17 @@ const SignUp = () => {
                   },
                 },
               });
+navigate('/')
+              setIsLoggedIn(true);
+            } else {
+               event.preventDefault();
             }
           }}
           className={
-            "sm:w-8/12 border my-0 mx-auto p-3 flex flex-wrap flex-row gap-5 "
+            "sm:w-8/12  my-0 mx-auto p-3 flex flex-wrap flex-row gap-5 border-2 rounded-2xl " +
+            (isLight ? " bg-white " : " bg-gray-800 text-gray-200 ")
           }
-          action=""
+         
         >
           <div className="w-fit">
             {" "}
@@ -133,7 +139,10 @@ const SignUp = () => {
                 } else if (e.target.value.length <= 8) {
                   setPasswordStrenth("Strong Passaword");
                   setPasswordStrenthClass("passwordStrenth text-green-600");
-                } else setPasswordStrenth("Exellent Password");
+                } else {setPasswordStrenth("Exellent Password");
+  setPasswordStrenthClass("passwordStrenth text-blue-600")
+                  
+                }
               }}
               placeholder="Password"
               required
@@ -200,14 +209,14 @@ const SignUp = () => {
               <option value="SAR">Saudi Riyal (SAR)</option>
             </select>
           </div>
-          <div className="flex justify-end w-full text-right content-end border">
+          <div className="flex justify-end w-full text-right content-end ">
             <input
               type="submit"
               value="Sign up"
               className={
                 isLight
-                  ? "border bg-violet-600 text-white font-bold p-2 px-3 rounded-3xl hover:bg-violet-900"
-                  : "border bg-violet-900 text-white font-bold p-2 px-3 rounded-3xl hover:bg-violet-600"
+                  ? " bg-violet-600 text-white font-bold p-2 px-3 rounded-3xl hover:bg-violet-900"
+                  : " bg-violet-900 text-white font-bold p-2 px-3 rounded-3xl hover:bg-violet-600"
               }
             />
           </div>

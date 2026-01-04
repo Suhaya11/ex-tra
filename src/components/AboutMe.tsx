@@ -1,6 +1,7 @@
 import React from "react";
 import useExpenses from "./useExpenses";
-import myPic from "../assets/myPic.jpg";
+import MyPic from "./MyPic";
+
 const AboutMe = () => {
   const { isLight } = useExpenses();
   const myProjects = [
@@ -29,14 +30,7 @@ const AboutMe = () => {
     <div className={isLight ? "min-h-150 " : "min-h-150  text-gray-200"}>
       <div className="mt-2">
         <h1 className="font-bold text-center">About me</h1>
-        <div className="flex justify-center min-w-10 min-h-30">
-          <img
-            className="border w-100 h-100 rounded-full object-cover"
-            loading="lazy"
-            src={myPic}
-            alt="suhaya's picture"
-          />
-        </div>
+       <MyPic isSetting={false} />
         <h2 className="my-3 font-bold text-center">Sulaiman haladu yau</h2>
         <p className="m-2 font-semibold">
           My name is{" "}

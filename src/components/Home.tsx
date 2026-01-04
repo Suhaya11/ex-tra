@@ -13,8 +13,12 @@ import AboutMe from "./AboutMe";
 import ContactMe from "./ContactMe";
 import SignUp from "./SignUp";
 import SignIn from "./SignIn";
+import ProtectedRoutes from "./ProtectedRoutes";
+
 const Home = () => {
+
   const { expense } = useExpenses();
+
   return (
     <>
       <div
@@ -28,13 +32,17 @@ const Home = () => {
 
         <Routes>
           {" "}
-          <Route path="/" element={<DataList />} />
+       
           <Route path="/login" element={<SignIn />} />
           <Route path="/signup" element={<SignUp />} />
+          <Route element={<ProtectedRoutes/>}>
+   <Route path="/" element={<DataList />} />
+
+            
           <Route path="/stats" element={<CartsContainer />} />
           <Route path="/new" element={<Form />} />
           <Route path="/about" element={<AboutMe />} />
-          <Route path="/contact" element={<ContactMe />} />
+          <Route path="/contact" element={<ContactMe />} /></Route>
         </Routes>
         <Footer />
       </div>

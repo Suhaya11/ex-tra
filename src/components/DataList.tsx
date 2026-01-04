@@ -58,6 +58,7 @@ const DataList = () => {
     setIsEditing(isEditing === id ? null : id);
     setIsOptionOpen(null);
   };
+  
 
   //   document.querySelector("body")?.classList.remove("overflow-none");
   return !expense.initialData.length ? (
@@ -71,21 +72,13 @@ const DataList = () => {
       <div className="flex justify-center flex-row flex-wrap">
         <div className=" flex justify-end pr-4 mb-2 w-full text-right">
           <select
-            name="sort"
-            id="sort"
-            onChange={(e) =>
-              dispatch({
-                type: e.target.value as
-                  | "ADD"
-                  | "EDIT"
-                  | "DELETE"
-                  | "RESET"
-                  | "BY_NAME"
-                  | "BY_DATE"
-                  | "BY_CATEGORY"
-                  | "BY_AMOUNT",
-              })
-            }
+              name="sort"
+              id="sort"
+              onChange={(e) => {
+                // Only dispatch actions that don't require a payload/currency
+                const actionType = e.target.value as "BY_NAME" | "BY_DATE" | "BY_CATEGORY" | "BY_AMOUNT";
+                dispatch({ type: actionType });
+              }}
           >
             <option>by name</option>
             <option value="BY_NAME">name</option>

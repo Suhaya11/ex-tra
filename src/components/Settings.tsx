@@ -1,5 +1,10 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import useExpenses from "./useExpenses";
+import React from "react";
+
+import Modal from "./Modal";
+import MyPic from "./MyPic";
+import { User } from "./DataProvider";
 
 interface myProp {
   openSetting(): void;
@@ -10,13 +15,33 @@ interface myProp {
 }
 
 const Settings = ({ openSetting, toggleRestOption }: myProp) => {
-  const { expense, dispatch } = useExpenses();
-
+  const { expense, dispatch ,signDispatch,setIsLoggedIn} = useExpenses();
+  const [isLogout, setIsLogout] = React.useState(false)
+  const navigate = useNavigate()
   const themeChanger = () => {
     if (expense.screenMode === "light") dispatch({ type: "DARK" });
     else dispatch({ type: "LIGHT" });
   };
+const closeLogOutModal = ()=>{
+  setIsLogout(false)
+  openSetting()
+  }
+  const isThere = localStorage.getItem('current-ex-tra-user');
+  const currentUser:User = isThere ? JSON.parse(isThere) : null;
+  const agrredModal = () => {
 
+    if (!isThere || isThere == undefined || isThere =='undefined') closeLogOutModal()
+    else {
+  const theCurrentUser = JSON.parse(isThere)
+      signDispatch({ action: 'LOGOUT', payload: theCurrentUser })
+      console.log(theCurrentUser);
+      setIsLoggedIn(false)
+      setIsLogout(false)
+      navigate('/login')
+      openSetting()
+    }
+    
+  }
   return (
     <div
       className={
@@ -27,7 +52,15 @@ const Settings = ({ openSetting, toggleRestOption }: myProp) => {
       onClick={() => {
         openSetting();
       }}
-    >
+    >{isLogout && <Modal action="LOGUT" message={
+<p className="text-center p-3 font-bold mt-20"> DO YOU REALLY WANNA LOGOUT ?
+
+</p>
+} disAgreeModal={closeLogOutModal} agreeModal={ agrredModal
+          }
+          
+          
+          />}
       <div
         onClick={(e) => e.stopPropagation()}
         className={
@@ -35,9 +68,7 @@ const Settings = ({ openSetting, toggleRestOption }: myProp) => {
             ? "settingModal bg-gray-100"
             : "settingModal bg-gray-300 text-amber-100"
         }
-      >
-        <ul>
-          <h1 className="text-right">
+      ><h1 className="text-right">
             <span
               className="font-bold bg-red-800 p-1 px-2 rounded-full text-white hover:p-2 hover:px-3 hover:bg-red-900 transition-opacity select-none"
               onClick={openSetting}
@@ -45,6 +76,12 @@ const Settings = ({ openSetting, toggleRestOption }: myProp) => {
               X
             </span>
           </h1>
+        <div>
+<MyPic isSetting={true}/>
+          <h1 className="font-bold text-center capitalize">{currentUser? `${currentUser.fname} ${ currentUser.lname}`:''  }</h1>
+        </div>
+        <ul>
+          
           <li>
             night mode{" "}
             <label className="switch">
@@ -104,6 +141,11 @@ const Settings = ({ openSetting, toggleRestOption }: myProp) => {
           >
             Reset Data
           </li>
+          <li onClick={()=> setIsLogout(true)}>
+            Log out 
+          </li> 
+          
+          
           <li>
             <Link to={"/about"}>About </Link>
           </li>

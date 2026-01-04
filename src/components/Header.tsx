@@ -4,7 +4,7 @@ import Settings from "./Settings";
 import useExpenses from "./useExpenses";
 
 const Header = () => {
-  const { expense, dispatch } = useExpenses();
+  const { expense, dispatch, isLoggedIn } = useExpenses();
   const [isSetting, setIsSetting] = React.useState(false);
   function openSettion() {
     setIsSetting(isSetting ? false : true);
@@ -22,45 +22,72 @@ const Header = () => {
   return (
     <>
       <header className="flex justify-end">
-        <ul className=" flex  mr-3 p-3 flex-wrap flex-row">
-          <li
-            className={
-              expense.screenMode === "light"
-                ? "lightNavLink navLink"
-                : "navLink darkNavLink"
-            }
-          >
-            <Link to={"/"}>Home</Link>
-          </li>
-          <li
-            className={
-              expense.screenMode === "light"
-                ? "lightNavLink navLink"
-                : "navLink darkNavLink"
-            }
-          >
-            <Link to={"/stats"}>Statistics</Link>
-          </li>
-          <li
-            className={
-              expense.screenMode === "light"
-                ? "lightNavLink  navLink "
-                : "navLink darkNavLink"
-            }
-          >
-            <Link to={"/new"}>New</Link>{" "}
-          </li>
-          <li
-            className={
-              expense.screenMode === "light"
-                ? "lightNavLink  navLink "
-                : "darkNavLink   navLink "
-            }
-            onClick={openSettion}
-          >
-            Settings
-          </li>
-        </ul>
+        {isLoggedIn ? (
+          <ul className=" flex  mr-3 p-3 flex-wrap flex-row">
+            <li
+              className={
+                expense.screenMode === "light"
+                  ? "lightNavLink navLink"
+                  : "navLink darkNavLink"
+              }
+            >
+              <Link to={"/"}>Home</Link>
+            </li>
+            <li
+              className={
+                expense.screenMode === "light"
+                  ? "lightNavLink navLink"
+                  : "navLink darkNavLink"
+              }
+            >
+              <Link to={"/stats"}>Statistics</Link>
+            </li>
+            <li
+              className={
+                expense.screenMode === "light"
+                  ? "lightNavLink  navLink "
+                  : "navLink darkNavLink"
+              }
+            >
+              <Link to={"/new"}>New</Link>{" "}
+            </li>
+            <li
+              className={
+                expense.screenMode === "light"
+                  ? "lightNavLink  navLink "
+                  : "darkNavLink   navLink "
+              }
+              onClick={openSettion}
+            >
+              Settings
+            </li>
+          </ul>
+        ) : (
+          <ul className="flex  mr-3 p-3 flex-wrap flex-row">
+            <Link to={"/login"}>
+              <li
+                className={
+                  expense.screenMode === "light"
+                    ? "lightNavLink navLink"
+                    : "darkNavLink navLink"
+                }
+              >
+                Login
+              </li>
+            </Link>
+            <Link to={"/signup"}>
+              <li
+                className={
+                  expense.screenMode === "light"
+                    ? "lightNavLink navLink"
+                    : "darkNavLink navLink"
+                }
+              >
+                Sign up
+              </li>
+            </Link>
+          </ul>
+        )}
       </header>{" "}
       {isSetting && (
         <Settings
