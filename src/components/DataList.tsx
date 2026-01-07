@@ -3,7 +3,10 @@ import ComfirmDeleteTransaction from "./ComfirmDeleteTransaction";
 import EditTransaction from "./EditTransaction";
 import NoTransactions from "./NoTransactions";
 import useExpenses from "./useExpenses";
-
+import { ErrorBoundary } from "react-error-boundary";
+import StatsError from "./Errors/StatsError";
+import Sort from "./Sort";
+import React from "react";
 const DataList = () => {
   const {
     expense,
@@ -13,10 +16,17 @@ const DataList = () => {
     isComfirmDeleteOpen,
     setIsComfirmDeleteOpen,
     isEditing,
+    setIsLoading,
     setIsEditing,
+   
   } = useExpenses();
   console.log(expense);
-
+ React.useEffect(() => {
+    setIsLoading(true)
+              setTimeout(() => {
+         setIsLoading(false)
+       }, 2000);
+ },[])
   const determineDateToShow = (date: Date | null | undefined): string => {
     if (!date) return "";
     const now = new Date();
@@ -63,43 +73,28 @@ const DataList = () => {
   //   document.querySelector("body")?.classList.remove("overflow-none");
   return !expense.initialData.length ? (
     <>
-      <Balance />
+     <ErrorBoundary FallbackComponent={StatsError}><Balance /></ErrorBoundary> 
       <NoTransactions />
     </>
   ) : (
-    <>
-      <Balance />
-      <div className="flex justify-center flex-row flex-wrap">
-        <div className=" flex justify-end pr-4 mb-2 w-full text-right">
-          <select
-              name="sort"
-              id="sort"
-              onChange={(e) => {
-                // Only dispatch actions that don't require a payload/currency
-                const actionType = e.target.value as "BY_NAME" | "BY_DATE" | "BY_CATEGORY" | "BY_AMOUNT";
-                dispatch({ type: actionType });
-              }}
-          >
-            <option>by name</option>
-            <option value="BY_NAME">name</option>
-            <option value="BY_DATE">date</option>
-            <option value="BY_CATEGORY">category</option>
-            <option value="BY_AMOUNT">Amount</option>
-          </select>
-        </div>
-        <table className="w-full  md:w-9/12 justify-center self-center border-2 ">
-          <thead>
+    <><ErrorBoundary FallbackComponent={StatsError}>
+      <Balance /></ErrorBoundary>
+      <div className="flex min-[333px]:justify-center flex-row flex-wrap   max-[333px]:overflow-x-scroll mx-auto my-0" >
+        <ErrorBoundary FallbackComponent={StatsError}><Sort/></ErrorBoundary>
+        <table className="  min-w-fit max-sm:mx-2  md:w-9/12 min-[333px]:justify-around min-h-68">
+          <thead className='w-11/12 '>
             <tr
               className={
                 expense.screenMode === "light"
-                  ? "flex bg-amber-300 justify-between p-3 w-full"
-                  : "flex bg-amber-900 justify-between p-3 w-full  text-gray-200"
+                  ? "flex bg-amber-300 justify-between p-3 w-full "
+                  : "flex bg-amber-900 justify-around  font-red-700 p-2 mx-auto  text-gray-200 "
               }
             >
               <th className=" tranName">Name</th>
               <th className=" tranCateg ">Category</th>
               <th className="tranDate">Date</th>
               <th className="tranAmount">Amount</th>
+             
             </tr>
           </thead>
           {expense?.initialData?.map((transaction) => {
@@ -112,11 +107,11 @@ const DataList = () => {
               <>
                 <tbody key={transaction?.id} className="relative">
                   <tr
-                    className="flex justify-between m-2  p-2 text-sm"
+                    className="flex min-[333px]:justify-between m-2  min-[333px]:p-2 text-sm"
                     vocab="individual expense"
                   >
                     <td
-                      onDoubleClick={() => toggleOption(transaction.id)}
+                      
                       className={
                         expense.screenMode === "light"
                           ? "bg-violet-700 text-white first-letter:uppercase tranName "
@@ -150,19 +145,23 @@ const DataList = () => {
                         determineDateToShow(new Date(transaction.date))
                       }
                     </td>
-                    <td
+                    <td className={expense.screenMode === 'light'?" tranAmount flex":'tranAmount flex'}>
+                    <span
                       className={
                         expense.screenMode === "light"
                           ? transaction.type === "in"
-                            ? "bg-green-600 px-3 rounded-xl p-2 tranAmount text-white font-bold"
-                            : "bg-red-600 px-3 rounded-xl p-2  tranAmount text-white font-bold"
+                            ? "bg-green-600  rounded-xl p-2 tranAmount text-white font-bold"
+                            : "bg-red-600  rounded-xl p-2  tranAmount text-white font-bold"
                           : transaction.type === "in"
                           ? "bg-green-900 px-3 rounded-xl p-2 tranAmount  text-gray-200 font-bold"
                           : "bg-red-900 px-3 rounded-xl p-2  tranAmount  text-gray-200 font-bold"
                       }
                     >
                       {summarizeMoney(transaction.amount)} {expense.currancy}
+</span>
+                      <span className="text-lg font-bold"  onClick={() => toggleOption(transaction.id)}>&#8942;</span>
                     </td>
+                    
                   </tr>
                   {isTheOptionOpen && (
                     <tr className="absolute right-14 top-2 flex flex-wrap rounded bg-white text-black font-bold p-1 z-10">
@@ -183,15 +182,16 @@ const DataList = () => {
                   <tr>
                     {editingThis && (
                       <td>
+                        <ErrorBoundary FallbackComponent={StatsError}>
                         <EditTransaction
                           toggleEditing={ToggleEdititgMode}
                           transaction={transaction}
-                        />
+                        /></ErrorBoundary>
                       </td>
                     )}
                     <td>
                       {isTheDeleteModalOpen && (
-                        <ComfirmDeleteTransaction
+                     <ErrorBoundary FallbackComponent={StatsError}>  <ComfirmDeleteTransaction
                           message={
                             <p className="text-center p-3 font-bold mt-20">
                               Do you really intended to delete history for{" "}
@@ -203,7 +203,7 @@ const DataList = () => {
                           dispatch={dispatch}
                           disAgreeModal={closeDeleteModal}
                           theTran={transaction}
-                        />
+                        /></ErrorBoundary> 
                       )}
                     </td>
                   </tr>

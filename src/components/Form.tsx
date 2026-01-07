@@ -7,6 +7,7 @@ import Amount from "./FormComponents/Amount";
 import SubmitBtn from "./FormComponents/SubmitBtn";
 import FormDate from "./FormComponents/FormDate";
 import Time from "./FormComponents/Time";
+import useExpenses from "./useExpenses";
 
 const Form = () => {
   const [name, setName] = useState<string>("");
@@ -27,14 +28,19 @@ const Form = () => {
 
   // console.log(new Date("2024-12-20T23:00:00"));
   // console.log(theDate);
-
+const {setIsLoading}= useExpenses()
   useEffect(() => {
     const refactureDate = theDate.toISOString().split("T").slice(0, 1).join("");
     setDate(new Date(`${refactureDate}T${time}Z`));
   }, [time, theDate]);
-
+  useEffect(() => {
+   setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
+},[])
   return (
-    <div className="border-2 border-blue-500 min-h-130">
+    <div className="min-h-130">
       <form
         onSubmit={(e) => {
           // const date: Date = new Date();
@@ -50,6 +56,8 @@ const Form = () => {
             console.log("ful date", date.toUTCString());
             console.log("ful now ", new Date());
           } else {
+            setIsLoading(true)
+        
             expense?.dispatch({
               type: "ADD",
               payload: {
@@ -61,9 +69,19 @@ const Form = () => {
                 id,
               },
             });
+                setTimeout(() => {
+          setIsLoading(false)
+                }, 2000);
           }
+          setAmount(0.0)
+          setName('')
+          setCategory('General')
+          setTheDate(new Date())
+          setType('in')
+          setTime(new Date().toString().split(" ").slice(4, 5).join(""))
+        
         }}
-        className="min-sm:w-9/12 my-3 mx-auto border-2 p-2"
+        className="min-sm:w-9/12 my-3 mx-auto max-[333px]:w-10/12 border-2 p-2"
       >
         <h3 className="text-center text-xl font-bold m-4">
           Add new Transaction
@@ -88,7 +106,7 @@ const Form = () => {
           <Time setTime={setTime} isLight={expense?.isLight} />
         </div>
 
-        <Amount isLight={expense?.isLight} setAmount={setAmount} />
+        <Amount amount={amount} isLight={expense?.isLight} setAmount={setAmount} />
         <SubmitBtn isLight={expense?.isLight} value="Add transaction" />
       </form>
     </div>

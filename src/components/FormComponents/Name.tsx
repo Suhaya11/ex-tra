@@ -6,7 +6,7 @@ interface myPro {
 }
 const Name = ({ isLight, setName, name }: myPro) => {
   return (
-    <div className="flex justify-center gap-2">
+    <div className="flex flex-wrap">
       <label className="font-bold p-2" htmlFor="name">
         Name:
       </label>
@@ -14,10 +14,10 @@ const Name = ({ isLight, setName, name }: myPro) => {
         id="name"
         className={isLight ? "textInput" : "textInputDark"}
         type="text"
-        placeholder="name your transaction"
+        placeholder="Transaction name"
         required
         value={name}
-        onChange={(e) => setName(e.target.value)}
+        onChange={(e) => setName(e.target.value.trim()? e.target.value : "")}
       />
     </div>
   );

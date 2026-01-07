@@ -2,7 +2,14 @@ import React from "react";
 import useExpenses from "./useExpenses";
 
 const ContactMe = () => {
-  const { isLight } = useExpenses();
+  const { isLight,setIsLoading } = useExpenses();
+
+  React.useEffect(() => {
+     setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
+  },[])
   return (
     <div className="min-h-130 w-full">
       <form

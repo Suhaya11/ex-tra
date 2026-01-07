@@ -2,8 +2,9 @@ import React from "react";
 interface myPro {
   setAmount: React.Dispatch<React.SetStateAction<number>>;
   isLight: boolean | undefined;
+  amount:number
 }
-const Amount = ({ setAmount, isLight }: myPro) => {
+const Amount = ({ setAmount, isLight,amount }: myPro) => {
   return (
     <div>
       {" "}
@@ -18,6 +19,7 @@ const Amount = ({ setAmount, isLight }: myPro) => {
         name="amount"
         id="amount"
         required
+        value={amount}
         onChange={(e) => setAmount(e.target.valueAsNumber)}
       />
     </div>

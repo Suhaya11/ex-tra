@@ -1,9 +1,12 @@
 @import 'tailwindcss';
+* {
+  box-sizing: border-box !important;
+}
 .balances {
-  @apply p-4  rounded-3xl max-[393]:text-xs max-[394]:p-2;
+  @apply p-2 min-[333px]:p-3 rounded-3xl max-[333px]:text-xs pb-3;
 }
 .navLink {
-  @apply p-3  capitalize font-bold cursor-pointer;
+  @apply p-3   capitalize font-bold cursor-pointer;
 }
 .textInput {
   @apply bg-white border-gray-500 border-2 rounded-2xl p-2 outline-0 mb-2;
@@ -18,16 +21,16 @@ tr {
   @apply font-serif;
 }
 .tranName {
-  @apply p-2 pt-1  w-30 text-center;
+  @apply p-1 pt-1  w-30 text-center max-[333px]:text-xs;
 }
 .tranCateg {
-  @apply w-20 pt-1 text-center capitalize;
+  @apply w-20 pt-1 text-center capitalize max-[333px]:text-xs;
 }
 .tranDate {
-  @apply w-20 text-center pb-0 pt-1;
+  @apply w-20 text-center pb-0 pt-1 max-[333px]:text-xs;
 }
 .tranAmount {
-  @apply w-20 text-center;
+  @apply w-20 text-center max-[333px]:text-xs  mr-2;
 }
 .deleteModalBtns {
   @apply px-3 w-20 text-white font-bold p-2 rounded-xl;
@@ -37,10 +40,10 @@ tr {
   background-color: rgba(0, 0, 0, 0.363);
 }
 .modal {
-  @apply border-2 w-5/12 my-35 mx-auto h-90   bg-white relative rounded-2xl;
+  @apply border-2 w-5/12 my-35 mx-auto h-90   bg-white relative rounded-2xl max-[333px]:w-11/12;
 }
 .editModaWrapper {
-  @apply fixed h-full top-0 w-full z-10;
+  @apply fixed h-full top-0 w-full z-60 left-0 flex justify-center;
   background-color: rgba(0, 0, 0, 0.363);
 }
 .settingModalWrapper {
@@ -52,10 +55,10 @@ tr {
   background-color: rgba(0, 0, 0, 0.963);
 }
 .settingModal {
-  @apply absolute right-7  top-3 w-fit text-black p-3;
+  @apply absolute right-7  top-3 w-fit text-black p-3 max-[333px]:right-0  max-[333px]:top-14;
 }
 .settingModal * {
-  @apply select-none;
+  @apply select-none max-[333px]:text-xs;
 }
 .settingModal ul li {
   @apply my-2 p-2 border font-bold;

@@ -128,7 +128,7 @@ const CustomizedLabelLineChart = () => {
     return acc;
   }, {} as Record<string, { month: string; in: number; out: number }[]>);
 
-  const CustomTooltip = ({ active, label }: any) => {
+  const CustomTooltip = ({ active, label }:any) => {
     if (active && label) {
       const yearData = monthlyDataByYear[label] || [];
 

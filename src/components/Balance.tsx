@@ -11,12 +11,12 @@ const Balance = () => {
   const { totalIncome, totalBalance, totalSpent, expense } = useExpenses();
 
   return (
-    <div className="border-b my-4 mx-auto flex justify-between flex-row flex-wrap p-10 text-white font-bold font-sans gap-2">
+    <div className="border-b my-4 mx-auto flex justify-between flex-row flex-wrap p-10 text-white font-bold font-sans gap-1 min-[333px]:gap-2">
       <div
         className={
           expense.screenMode === "light"
-            ? "total bg-blue-600 balances"
-            : "total bg-blue-900 balances"
+            ? "total bg-blue-600 balances max-[333px]:w-full"
+            : "total max-[333px]:w-full bg-blue-900 balances"
         }
       >
         Balance: {summarizeMoney(totalBalance)} {expense.currancy}{" "}
@@ -24,8 +24,8 @@ const Balance = () => {
       <div
         className={
           expense.screenMode === "light"
-            ? "spent bg-red-600 balances"
-            : "spent bg-red-800 balances"
+            ? "spent bg-red-600 balances max-[333px]:w-full"
+            : "spent bg-red-800 balances max-[333px]:w-full"
         }
       >
         Spent : {summarizeMoney(totalSpent)} {expense.currancy}
@@ -33,8 +33,8 @@ const Balance = () => {
       <div
         className={
           expense.screenMode === "light"
-            ? "income bg-green-600 balances"
-            : "income bg-green-800 balances"
+            ? "income bg-green-600 balances max-[333px]:w-full"
+            : "income bg-green-800 balances max-[333px]:w-full"
         }
       >
         Income: {summarizeMoney(totalIncome)} {expense.currancy}

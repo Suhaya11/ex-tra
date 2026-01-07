@@ -3,7 +3,14 @@ import useExpenses from "./useExpenses";
 import MyPic from "./MyPic";
 
 const AboutMe = () => {
-  const { isLight } = useExpenses();
+  const { isLight,setIsLoading } = useExpenses();
+  React.useEffect(() => {
+   setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
+},[])
+
   const myProjects = [
     {
       name: "SUHAYA EX-TRA",

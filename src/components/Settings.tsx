@@ -15,14 +15,32 @@ interface myProp {
 }
 
 const Settings = ({ openSetting, toggleRestOption }: myProp) => {
-  const { expense, dispatch ,signDispatch,setIsLoggedIn} = useExpenses();
+  const { expense, dispatch ,signDispatch,setIsLoggedIn,setIsLoading} = useExpenses();
   const [isLogout, setIsLogout] = React.useState(false)
   const navigate = useNavigate()
   const themeChanger = () => {
     if (expense.screenMode === "light") dispatch({ type: "DARK" });
     else dispatch({ type: "LIGHT" });
   };
-const closeLogOutModal = ()=>{
+  // React.useEffect(()=> {
+  //    setIsLoading(true)
+  //              setTimeout(() => {
+  //         setIsLoading(false)
+  //       }, 2000);
+  // },[])
+  React.useEffect(() => {
+    document.querySelector('body')?.classList.add('overflow-hidden')
+    
+    return ()=>document.querySelector('body')?.classList.remove('overflow-hidden')
+  }, []
+  
+  
+  )
+  const closeLogOutModal = () => {
+   setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
   setIsLogout(false)
   openSetting()
   }
@@ -32,14 +50,19 @@ const closeLogOutModal = ()=>{
 
     if (!isThere || isThere == undefined || isThere =='undefined') closeLogOutModal()
     else {
+       setIsLoading(true)
+        
   const theCurrentUser = JSON.parse(isThere)
       signDispatch({ action: 'LOGOUT', payload: theCurrentUser })
       console.log(theCurrentUser);
       setIsLoggedIn(false)
       setIsLogout(false)
       navigate('/login')
+
       openSetting()
-    }
+           setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);}
     
   }
   return (
@@ -47,7 +70,7 @@ const closeLogOutModal = ()=>{
       className={
         expense.screenMode === "light"
           ? "settingModalWrapper"
-          : "settingModalWrapper Dark "
+          : "settingModalWrapper  Dark "
       }
       onClick={() => {
         openSetting();
@@ -65,8 +88,8 @@ const closeLogOutModal = ()=>{
         onClick={(e) => e.stopPropagation()}
         className={
           expense.screenMode === "light"
-            ? "settingModal bg-gray-100"
-            : "settingModal bg-gray-300 text-amber-100"
+            ? "settingModal s max-[333px]:overflow-y-scroll bg-gray-100"
+            : "settingModal   max-[333px]:overflow-y-scroll bg-gray-300 text-amber-100"
         }
       ><h1 className="text-right">
             <span
@@ -88,7 +111,14 @@ const closeLogOutModal = ()=>{
               <input
                 type="checkbox"
                 onChange={() => {
-                  themeChanger();
+                   setIsLoading(true)
+          
+                  openSetting()
+                  setTimeout(() => {
+       themeChanger();
+          setIsLoading(false)
+        }, 2000);
+
                 }}
                 checked={expense.screenMode === "dark"}
               />
@@ -101,10 +131,16 @@ const closeLogOutModal = ()=>{
               id="currency-select-signs"
               name="currency-sign"
               onChange={(e) => {
+
+                setIsLoading(true)
                 dispatch({
                   type: "CHANGE_CURRENCY",
                   currency: e.currentTarget.value,
                 });
+                 
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
               }}
               value={expense.currancy}
             >
@@ -146,11 +182,11 @@ const closeLogOutModal = ()=>{
           </li> 
           
           
-          <li>
+          <li onClick={openSetting}>
             <Link to={"/about"}>About </Link>
           </li>
           <Link to={"/contact"}>
-            <li>Contact me</li>
+            <li onClick={openSetting}>Contact me</li>
           </Link>
         </ul>
       </div>

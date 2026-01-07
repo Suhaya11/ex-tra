@@ -3,9 +3,9 @@ import {
   useReducer,
   createContext,
   useState,
-  useEffect,
+
 } from "react";
-import { useNavigate } from "react-router";
+// import { useNavigate } from "react-router";
 
 export interface expense {
   name: string;
@@ -24,9 +24,9 @@ export interface expenseState {
   totalIncome: number;
   totalSpent: number;
   totalBalance: number;
-  isLoading?: boolean;
-  setIsLoading?: React.Dispatch<
-    React.SetStateAction<string | number | boolean | null>
+  isLoading: boolean;
+  setIsLoading: React.Dispatch<
+    React.SetStateAction< boolean>
   >;
   isOptionOpen: string | number | boolean | null;
   setIsOptionOpen: React.Dispatch<
@@ -49,6 +49,7 @@ const localData: User = JSON.parse(
 const initialData: expense[] = localData?.userState?.initialData
   ? localData?.userState?.initialData
   : [];
+
 // const initialData: expense[] = [
 //   {
 //     name: "school fee",
@@ -148,12 +149,14 @@ export type stateType = {
   currancy: string;
   screenMode: "light" | "dark";
   sort: "name" | "date" | "category";
+  isLoading: boolean;
 };
 const initialState: stateType = {
   initialData,
   currancy: localData?.userState?.currancy || "$",
   screenMode: localData?.userState?.screenMode || "light",
   sort: localData?.userState?.sort || "date",
+  isLoading:true
 };
 const reducer = (state: stateType, action: ActionType): stateType => {
   const allUser: User[] = JSON.parse(
@@ -380,6 +383,7 @@ const reducer = (state: stateType, action: ActionType): stateType => {
       case REDUCER_ACTION_TYPE.SET_USER_DATA:{
       if (!action.payload) return state
       const newState = {...state,initialData:action.payload.initialData} 
+    
         return newState}
     default:
       return state;
@@ -421,7 +425,6 @@ export type User = {
 // };
 const stored = localStorage.getItem("ex-tra-Users");
 console.log(typeof stored);
-
 const existing = JSON.parse(stored != 'undefined'&& stored !==null ? stored : "[]");
 const myUsers: User[] = existing ? [...existing] : [];
 const SIGN_REDUCER_ACTION_TYPE = {
@@ -461,6 +464,7 @@ const signReducer = (state: User[], action: signActionType): User[] => {
             },
           ])
         );
+        
         localStorage.setItem(
           "current-ex-tra-user",
           JSON.stringify({
@@ -556,11 +560,10 @@ const signReducer = (state: User[], action: signActionType): User[] => {
     case SIGN_REDUCER_ACTION_TYPE.DELETE_ACCOUNT: {
       if (!action.payload)
         throw new Error("How you can delete account that does not exist ?");
-      const { email, password } = action.payload;
+      const { email } = action.payload;
       const filteredUSers = state.filter(
         (account) =>
-          account.email !== email &&
-          password !== account.password 
+          account.email !== email
          
       );
       return [...filteredUSers];
@@ -611,25 +614,41 @@ const DataProvider = ({ children }: child): ReactElement => {
   >(null);
   const [isEditing, setIsEditing] = useState<string | number | null>(null);
   const isLight = expense.screenMode === "light";
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const navigate = useNavigate()
-  useEffect(
-    () =>{
-      const isthere = localStorage.getItem("current-ex-tra-user");
-      if (isthere && isthere != 'undefined' ){
-        setIsLoggedIn(true)
-        navigate('/')
-      }
-    else {
-        setIsLoggedIn(false)
-        navigate('/login')
-    }
-    },
-    []
-  );
+
+  const [isLoggedIn, setIsLoggedIn] = useState(() => {
+    const isTher = localStorage.getItem('current-ex-tra-user');
+    const user:User = JSON.parse(isTher ? isTher : '{}')
+    if(user.isLoggedIn
+    ) return true
+    else return false
+  });
+  const [isLoading,setIsLoading]= useState<boolean >(true)
+  // const navigate = useNavigate()
+  // useEffect(
+  //   () =>{
+  //     const isthere = localStorage.getItem("current-ex-tra-user");
+  //     if (isthere && isthere != 'undefined' ){
+  //       setIsLoggedIn(true)
+     
+        
+  //       setTimeout(() => {
+  //         setIsLoading(false)
+  //       }, 2000);
+  //     }
+  //   else {
+  //       setIsLoggedIn(true)
+  //       navigate('/login')
+  //       setTimeout(() => {
+  //         setIsLoading(false)
+  //       }, 2000);
+  //   }
+  //   },
+  //   []
+  // );
   return (
     <glogalContext.Provider
       value={{
+        isLoading,setIsLoading,
         isLoggedIn,
         setIsLoggedIn,
         expense,

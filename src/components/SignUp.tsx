@@ -4,7 +4,7 @@ import useExpenses from "./useExpenses";
 
 const SignUp = () => {
   const [showPassword, setShowPassword] = React.useState(false);
-  const { isLight, signDispatch, setIsLoggedIn } = useExpenses();
+  const { isLight, signDispatch, setIsLoggedIn,setIsLoading } = useExpenses();
   const [password, setPassword] = React.useState("");
   const [comfirmPassword, setComfirmPassword] = React.useState("");
   const [fname, setFname] = React.useState("");
@@ -48,11 +48,16 @@ const SignUp = () => {
                     initialData: [],
                     screenMode: "light",
                     sort: "date",
+                    isLoading:false
                   },
                 },
               });
 navigate('/')
               setIsLoggedIn(true);
+               setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
             } else {
                event.preventDefault();
             }

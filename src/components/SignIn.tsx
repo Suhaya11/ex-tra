@@ -3,7 +3,7 @@ import useExpenses from "./useExpenses";
 import { Link ,useNavigate} from "react-router";
 
 const SignIn = () => {
-  const { isLight, signDispatch, signState, setIsLoggedIn } = useExpenses();
+  const { isLight, signDispatch, signState, setIsLoggedIn ,setIsLoading} = useExpenses();
   const [showPassword, setShowPassword] = React.useState(false);
   const [loginEmail, setLoginEmail] = React.useState("");
   const [loginPassword, setLoginPassword] = React.useState("");
@@ -38,7 +38,10 @@ const SignIn = () => {
             });
             setIsLoggedIn(true);
             navigate('/')
-             
+              setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
           }  else {
             setWrongInput("wrong email or password");
             console.log("now user foutnt");e.preventDefault();

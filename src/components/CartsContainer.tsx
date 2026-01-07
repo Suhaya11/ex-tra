@@ -1,20 +1,29 @@
+import { useEffect } from "react";
 import Balance from "./Balance";
 import Charts from "./charts/BalancesCharts";
 import CustomizedLabelLineChart from "./charts/TransactionTypeCompareCharts";
 import NoTransactions from "./NoTransactions";
 import useExpenses from "./useExpenses";
+import { ErrorBoundary } from "react-error-boundary";
+import StatsError from "./Errors/StatsError";
 
 const CartsContainer = () => {
-  const { isLight, expense } = useExpenses();
+  const { isLight, expense,setIsLoading } = useExpenses();
   console.log(new Date());
 
+  useEffect(() => {
+     setIsLoading(true)
+               setTimeout(() => {
+          setIsLoading(false)
+        }, 2000);
+  },[])
   return !expense.initialData.length ? (
     <div className="min-h-130 border">
       <NoTransactions />
     </div>
   ) : (
-    <>
-      <Balance />
+    <><ErrorBoundary FallbackComponent={StatsError}>
+      <Balance /></ErrorBoundary>
       <div className="flex flex-wrap justify-around flex-row">
         <h1
           className={
@@ -24,8 +33,9 @@ const CartsContainer = () => {
           }
         >
           Balances Comparison
-        </h1>{" "}
-        <Charts />
+          </h1>{" "}
+          <ErrorBoundary FallbackComponent={StatsError}>
+        <Charts /></ErrorBoundary>
         <h1
           className={
             isLight
@@ -34,8 +44,9 @@ const CartsContainer = () => {
           }
         >
           In and Out transacitons comparison
-        </h1>
-        <CustomizedLabelLineChart />
+          </h1>
+          <ErrorBoundary FallbackComponent={StatsError}>
+        <CustomizedLabelLineChart /></ErrorBoundary>
       </div>
     </>
   );

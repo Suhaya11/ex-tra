@@ -2,8 +2,8 @@ import React from "react";
 import { Link } from "react-router";
 import Settings from "./Settings";
 import useExpenses from "./useExpenses";
-
-const Header = () => {
+import Modal from "./Modal";
+export const Header = () => {
   const { expense, dispatch, isLoggedIn } = useExpenses();
   const [isSetting, setIsSetting] = React.useState(false);
   function openSettion() {
@@ -21,41 +21,43 @@ const Header = () => {
   };
   return (
     <>
-      <header className="flex justify-end">
+      <header className={expense.screenMode === 'light'? " flex justify-end fixed top-0 w-full bg-gray-200 z-50":" z-50 flex justify-end fixed top-0  bg-gray-400 w-full"}>
         {isLoggedIn ? (
-          <ul className=" flex  mr-3 p-3 flex-wrap flex-row">
-            <li
+          <ul className=" flex  mr-3 p-2 flex-wrap flex-row">
+
+           <Link to={"/"}> 
+            <li onClick={()=> {if(isSetting) openSettion()}}
               className={
                 expense.screenMode === "light"
-                  ? "lightNavLink navLink"
-                  : "navLink darkNavLink"
+                  ? "lightNavLink navLink max-[336px]:text-xs"
+                  : "navLink darkNavLink  max-[336px]:text-xs"
               }
             >
-              <Link to={"/"}>Home</Link>
-            </li>
-            <li
+              Home
+            </li></Link>
+            <Link to={"/stats"}><li onClick={()=> {if(isSetting) openSettion()}}
               className={
                 expense.screenMode === "light"
-                  ? "lightNavLink navLink"
-                  : "navLink darkNavLink"
+                  ? "lightNavLink navLink max-[336px]:text-xs"
+                  : "navLink darkNavLink max-[336px]:text-xs"
               }
             >
-              <Link to={"/stats"}>Statistics</Link>
-            </li>
-            <li
+              Statistics
+            </li></Link>
+         <Link to={"/new"}>   <li onClick={()=> {if(isSetting) openSettion()}}
               className={
                 expense.screenMode === "light"
-                  ? "lightNavLink  navLink "
-                  : "navLink darkNavLink"
+                  ? "lightNavLink  navLink  max-[336px]:text-xs"
+                  : "navLink darkNavLink max-[336px]:text-xs"
               }
             >
-              <Link to={"/new"}>New</Link>{" "}
-            </li>
+              New{" "}
+            </li></Link>
             <li
               className={
                 expense.screenMode === "light"
-                  ? "lightNavLink  navLink "
-                  : "darkNavLink   navLink "
+                  ? "lightNavLink  navLink  max-[336px]:text-xs"
+                  : "darkNavLink   navLink  max-[336px]:text-xs"
               }
               onClick={openSettion}
             >
@@ -112,9 +114,10 @@ const Header = () => {
           }
         />
       )}
+      <br /><br />
     </>
   );
 };
-import Modal from "./Modal";
 
-export default Header;
+
+
